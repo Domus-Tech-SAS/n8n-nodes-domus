@@ -51,7 +51,7 @@ test('executes Property Search and shows output items when a token is available'
 	await expectDomusNodeOpen(page);
 	await executeOpenNode(page);
 
-	const output = page.getByTestId('ndv').getByTestId('ndv-output-panel');
+	const output = page.getByTestId('ndv').getByTestId('output-panel');
 	await expect(output.getByTestId('run-data-item-count')).toHaveText(/^[1-9][\d,]* items?$/, {
 		timeout: 30_000,
 	});
