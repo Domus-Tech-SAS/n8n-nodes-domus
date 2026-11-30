@@ -63,6 +63,9 @@ jobs:
         env:
           DOMUS_TEST_TOKEN: ${{ secrets.DOMUS_TEST_TOKEN }}
           DOMUS_CRM_TEST_TOKEN: ${{ secrets.DOMUS_CRM_TEST_TOKEN }}
+          # CRM/contactos desactivados hasta tener token válido (PR #26).
+          # Reactivar: gh variable set DOMUS_CRM_CONTRACT_TESTS --body 1
+          DOMUS_CRM_CONTRACT_TESTS: ${{ vars.DOMUS_CRM_CONTRACT_TESTS || '0' }}
           DOMUS_TEST_BASE_URL: https://newapi.domus.la
           DOMUS_TEST_WRITE: '0'
 
