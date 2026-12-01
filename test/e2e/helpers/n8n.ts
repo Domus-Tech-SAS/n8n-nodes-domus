@@ -128,13 +128,12 @@ export async function addDomusNode(
 	await page.getByText(action, { exact: true }).click();
 }
 
+// Checks the panel the user sees, not a word: the Owner and Advisor actions open
+// with no visible "Property" text, only a hidden option in the Resource dropdown.
 export async function expectDomusNodeOpen(page: Page): Promise<void> {
-	const panel = page
-		.getByTestId('ndv')
-		.or(page.getByTestId('node-details-view'))
-		.or(page.getByText('Property', { exact: true }));
-	await expect(panel.first()).toBeVisible();
-	await expect(page.getByText('Property').first()).toBeVisible();
+	const panel = page.getByTestId('ndv');
+	await expect(panel).toBeVisible();
+	await expect(panel.getByTestId('parameter-input-resource').getByRole('combobox')).toBeVisible();
 }
 
 export async function createDomusCredentialViaApi(
@@ -383,7 +382,7 @@ const executionFailureMessage = (resource: string, visibleError: string): string
 
 const readVisibleError = async (page: Page): Promise<string> => {
 	const chunks: string[] = [];
-	const output = page.getByTestId('ndv').getByTestId('ndv-output-panel');
+	const output = page.getByTestId('ndv').getByTestId('output-panel');
 	const nodeError = output.getByTestId('node-error-message');
 	if (await nodeError.isVisible().catch(() => false)) {
 		chunks.push((await output.evaluate((element) => element.textContent ?? '')) ?? '');
@@ -419,7 +418,7 @@ const readVisibleError = async (page: Page): Promise<string> => {
 
 const executionErrorVisible = async (page: Page): Promise<boolean> => {
 	const ndv = page.getByTestId('ndv');
-	const output = ndv.getByTestId('ndv-output-panel');
+	const output = ndv.getByTestId('output-panel');
 	if (
 		await output
 			.getByTestId('node-error-message')
@@ -472,7 +471,7 @@ export async function executeOpenNode(page: Page): Promise<void> {
 	await expect(execute).toBeEnabled();
 	await execute.click();
 
-	const output = ndv.getByTestId('ndv-output-panel');
+	const output = ndv.getByTestId('output-panel');
 	const success = output.getByTestId('run-data-item-count').or(output.getByText(/no output data/i));
 	const errorState = output
 		.getByTestId('node-error-message')
