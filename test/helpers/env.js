@@ -1,5 +1,6 @@
-const { existsSync, readFileSync } = require('node:fs');
-const { resolve } = require('node:path');
+const { randomBytes } = require('node:crypto');
+const { existsSync, mkdirSync, readFileSync, writeFileSync } = require('node:fs');
+const { dirname, resolve } = require('node:path');
 
 const DOMUS_PRODUCTION_HOST = 'api.domus.la';
 const DOMUS_OFFICIAL_WRITE_BASE_URL = 'https://newapi.domus.la';
@@ -143,12 +144,26 @@ const getDomusCrmTestConfig = () => {
 	};
 };
 
+// Password for the disposable n8n owner in the local Docker test instance.
+// Never hardcoded: N8N_E2E_PASSWORD wins; otherwise a random one is created once
+// in .n8n/e2e-owner-password (gitignored) and shared by every test runner.
+const E2E_PASSWORD_FILE = resolve(process.cwd(), '.n8n', 'e2e-owner-password');
+const getE2ePassword = () => {
+	const fromEnv = readEnv('N8N_E2E_PASSWORD');
+	if (fromEnv) return fromEnv;
+	if (existsSync(E2E_PASSWORD_FILE)) return readFileSync(E2E_PASSWORD_FILE, 'utf8').trim();
+	const generated = `E2e-${randomBytes(18).toString('base64url')}1!`;
+	mkdirSync(dirname(E2E_PASSWORD_FILE), { recursive: true });
+	writeFileSync(E2E_PASSWORD_FILE, generated, { mode: 0o600 });
+	return generated;
+};
+
 const getN8nTestConfig = () => {
 	const baseURL = readEnv('N8N_BASE_URL') || 'http://127.0.0.1:5680';
 	return {
 		baseURL,
 		email: readEnv('N8N_E2E_EMAIL') || 'e2e@n8n-nodes-domus.local',
-		password: readEnv('N8N_E2E_PASSWORD') || 'DomusE2ePass1!',
+		password: getE2ePassword(),
 		firstName: readEnv('N8N_E2E_FIRST_NAME') || 'E2E',
 		lastName: readEnv('N8N_E2E_LAST_NAME') || 'Domus',
 	};
