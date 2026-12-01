@@ -1,7 +1,8 @@
 /* eslint-disable @n8n/community-nodes/no-restricted-globals */
 /* eslint-disable @n8n/community-nodes/no-restricted-imports */
-import { existsSync, readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { randomBytes } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
 
 const loadLocalEnv = (fileName = '.env'): void => {
 	const envPath = resolve(process.cwd(), fileName);
@@ -35,9 +36,21 @@ export const n8nBaseURL = process.env.N8N_BASE_URL || 'http://127.0.0.1:5680';
 export const storageStatePath =
 	process.env.N8N_E2E_STORAGE_STATE || 'test-results/.auth.json';
 
+// Same rule as test/helpers/env.js: no hardcoded password for the disposable owner.
+const e2ePasswordFile = resolve(process.cwd(), '.n8n', 'e2e-owner-password');
+const getE2ePassword = (): string => {
+	const fromEnv = (process.env.N8N_E2E_PASSWORD || '').trim();
+	if (fromEnv) return fromEnv;
+	if (existsSync(e2ePasswordFile)) return readFileSync(e2ePasswordFile, 'utf8').trim();
+	const generated = `E2e-${randomBytes(18).toString('base64url')}1!`;
+	mkdirSync(dirname(e2ePasswordFile), { recursive: true });
+	writeFileSync(e2ePasswordFile, generated, { mode: 0o600 });
+	return generated;
+};
+
 export const owner = {
 	email: process.env.N8N_E2E_EMAIL || 'e2e@n8n-nodes-domus.local',
-	password: process.env.N8N_E2E_PASSWORD || 'DomusE2ePass1!',
+	password: getE2ePassword(),
 	firstName: process.env.N8N_E2E_FIRST_NAME || 'E2E',
 	lastName: process.env.N8N_E2E_LAST_NAME || 'Domus',
 };
