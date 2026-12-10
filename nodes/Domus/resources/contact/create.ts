@@ -88,7 +88,7 @@ export const contactCreateDescription: INodeProperties[] = [
 		type: 'string',
 		default: '',
 		placeholder: 'e.g. name@email.com',
-		description: 'Contact email. Required when Phone is empty.',
+		description: 'Contact email. Required when Phone is empty. Omitted when empty.',
 		displayOptions: {
 			show: showOnlyForContactCreate,
 		},
@@ -96,6 +96,7 @@ export const contactCreateDescription: INodeProperties[] = [
 			send: {
 				type: 'body',
 				property: 'email',
+				value: omitEmptyValue,
 			},
 		},
 	},
@@ -105,7 +106,7 @@ export const contactCreateDescription: INodeProperties[] = [
 		type: 'string',
 		default: '',
 		placeholder: 'e.g. 123456789,91828247',
-		description: 'Comma-separated phone numbers. Required when Email is empty.',
+		description: 'Comma-separated phone numbers. Required when Email is empty. Omitted when empty.',
 		displayOptions: {
 			show: showOnlyForContactCreate,
 		},
@@ -113,6 +114,7 @@ export const contactCreateDescription: INodeProperties[] = [
 			send: {
 				type: 'body',
 				property: 'phone',
+				value: omitEmptyValue,
 			},
 		},
 	},
