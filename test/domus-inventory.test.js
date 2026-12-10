@@ -1,10 +1,14 @@
 const assert = require('node:assert/strict');
 const { describe, it } = require('node:test');
 
-const { DOMUS_PRODUCTION_BASE_URL } = require('../dist/nodes/Domus/constants.js');
+const {
+	DOMUS_PRODUCTION_BASE_URL,
+	DOMUS_TEST_BASE_URL,
+} = require('../dist/nodes/Domus/constants.js');
 const { Domus } = require('../dist/nodes/Domus/Domus.node.js');
 const {
 	searchCatalogCities,
+	searchCities,
 	searchDestinations,
 	searchDetachStatuses,
 	searchExtraAmenities,
@@ -29,10 +33,14 @@ const propertiesFor = (resource, name) => {
 	);
 };
 
-const createListSearchContext = ({ data, parameters = {} }) => {
+const createListSearchContext = ({
+	data,
+	parameters = {},
+	environment = DOMUS_PRODUCTION_BASE_URL,
+}) => {
 	const requests = [];
 	const context = {
-		getCredentials: async () => ({ environment: DOMUS_PRODUCTION_BASE_URL }),
+		getCredentials: async () => ({ environment }),
 		getCurrentNodeParameter: (name) => {
 			if (name === 'entireAgency') return false;
 			if (name in parameters) return parameters[name];
@@ -193,6 +201,45 @@ describe('Property Search Map', () => {
 			filters.some((filter) => filter.routing?.send?.property === 'estate'),
 			false,
 		);
+	});
+});
+
+describe('Return All pagination', () => {
+	const collectQuerySends = (property, keys) => {
+		const send = property.routing?.send;
+		if (send?.type === 'query' && send.property) keys.add(send.property);
+		for (const option of property.options ?? []) {
+			if (option.values) option.values.forEach((value) => collectQuerySends(value, keys));
+			else if (option.type) collectQuerySends(option, keys);
+		}
+		return keys;
+	};
+
+	it('repeats on every page exactly the query parameters each search sends', () => {
+		const properties = new Domus().description.properties;
+		const paginated = properties.filter((property) => property.routing?.operations?.pagination);
+
+		assert.equal(paginated.length, 6);
+		for (const paginator of paginated) {
+			const { resource, operation } = paginator.displayOptions.show;
+			const sent = new Set();
+			for (const property of properties) {
+				const show = property.displayOptions?.show;
+				if (show?.resource?.includes(resource[0]) && show.operation?.includes(operation[0])) {
+					collectQuerySends(property, sent);
+				}
+			}
+			const repeated = Object.keys(paginator.routing.operations.pagination.properties.request.qs);
+			const label = `${resource[0]}/${operation[0]}`;
+
+			assert.ok(sent.has('page'), `${label} has no field that sends page`);
+			assert.ok(repeated.includes('page'), `${label} pagination does not advance page`);
+			assert.deepEqual(
+				[...sent].filter((key) => key !== 'page').sort(),
+				repeated.filter((key) => key !== 'page').sort(),
+				label,
+			);
+		}
 	});
 });
 
@@ -393,5 +440,53 @@ describe('remaining catalog selectors', () => {
 		assert.equal(cities.requests[0].options.baseURL, DOMUS_PRODUCTION_BASE_URL);
 		assert.doesNotMatch(cities.requests[0].options.baseURL, /apind\.domus\.la/);
 		assert.notEqual(cities.requests[0].options.baseURL, 'https://api.domus.la');
+	});
+
+	it('uses the test environment chosen in the credential', async () => {
+		const cities = createListSearchContext({
+			data: [{ code: 11001, name: 'Bogotá' }],
+			environment: DOMUS_TEST_BASE_URL,
+		});
+
+		await searchCities.call(cities.context);
+		assert.equal(cities.requests[0].options.baseURL, DOMUS_TEST_BASE_URL);
+	});
+
+	for (const collection of ['ownerFields', 'ownerUpdateFields', 'updateFields', 'filters']) {
+		it(`scopes the city catalog with the department inside ${collection}`, async () => {
+			const cities = createListSearchContext({
+				data: [{ code: 11001, name: 'Bogotá' }],
+				parameters: { [collection]: { department: { mode: 'list', value: '11' } } },
+			});
+
+			await searchCatalogCities.call(cities.context);
+			assert.deepEqual(cities.requests[0].options.qs, { state: '11' });
+		});
+	}
+
+	it('sorts results ignoring accents and labels them with the city first', async () => {
+		const cities = createListSearchContext({
+			data: [
+				{ code: 3, name: 'Zona Z' },
+				{ code: 1, name: 'Beto' },
+				{ code: 2, name: 'Ángel' },
+				{
+					code: 4,
+					name: 'Centro',
+					city_name: 'Cali',
+					state_name: 'Valle',
+					country_name: 'Colombia',
+				},
+			],
+		});
+
+		assert.deepEqual(await searchCities.call(cities.context), {
+			results: [
+				{ name: 'Ángel', value: '2' },
+				{ name: 'Beto', value: '1' },
+				{ name: 'Centro — Cali', value: '4' },
+				{ name: 'Zona Z', value: '3' },
+			],
+		});
 	});
 });
