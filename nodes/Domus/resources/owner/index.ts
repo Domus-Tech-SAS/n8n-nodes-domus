@@ -1,4 +1,5 @@
 import type { INodeProperties } from 'n8n-workflow';
+import { pathWithIds } from '../pathIds';
 import { ownerCreateDescription } from './create';
 import { ownerGetDescription } from './get';
 import { ownerSearchDescription } from './search';
@@ -55,6 +56,9 @@ export const ownerDescription: INodeProperties[] = [
 						method: 'GET',
 						url: '=/owners/{{$parameter.ownerDocument}}',
 					},
+					send: {
+						preSend: [pathWithIds('/owners', ['ownerDocument'])],
+					},
 					output: {
 						postReceive: [
 							{
@@ -101,6 +105,9 @@ export const ownerDescription: INodeProperties[] = [
 						url: '=/owners/{{$parameter.ownerDocument}}',
 						headers: formUrlEncoded,
 					},
+					send: {
+						preSend: [pathWithIds('/owners', ['ownerDocument'])],
+					},
 					output: {
 						postReceive: [
 							{
@@ -123,6 +130,9 @@ export const ownerDescription: INodeProperties[] = [
 					request: {
 						method: 'DELETE',
 						url: '=/owners/{{$parameter.ownerCode}}/{{$parameter.linkedPropertyCode}}',
+					},
+					send: {
+						preSend: [pathWithIds('/owners', ['ownerCode', 'linkedPropertyCode'])],
 					},
 					output: {
 						postReceive: [

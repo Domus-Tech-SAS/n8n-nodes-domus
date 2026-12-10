@@ -1,5 +1,6 @@
 import type { INodeProperties } from 'n8n-workflow';
 import { DOMUS_CRM_BASE_URL } from '../../constants';
+import { pathWithIds } from '../pathIds';
 import { meetingConfirmDescription } from './confirm';
 import { meetingCreateDescription, requireMeetingPlaceOrPropertyCode } from './create';
 import { meetingGetDescription } from './get';
@@ -54,6 +55,9 @@ export const meetingDescription: INodeProperties[] = [
 						method: 'GET',
 						url: '=/meetings/{{$parameter.meetingId}}',
 					},
+					send: {
+						preSend: [pathWithIds('/meetings', ['meetingId'])],
+					},
 					output: {
 						postReceive: [
 							{
@@ -100,6 +104,9 @@ export const meetingDescription: INodeProperties[] = [
 							'Content-Type': 'application/x-www-form-urlencoded',
 						},
 					},
+					send: {
+						preSend: [pathWithIds('/meetings', ['meetingId'])],
+					},
 				},
 			},
 			{
@@ -115,6 +122,9 @@ export const meetingDescription: INodeProperties[] = [
 						headers: {
 							'Content-Type': 'application/x-www-form-urlencoded',
 						},
+					},
+					send: {
+						preSend: [pathWithIds('/meetings/verify', ['meetingId'])],
 					},
 				},
 			},

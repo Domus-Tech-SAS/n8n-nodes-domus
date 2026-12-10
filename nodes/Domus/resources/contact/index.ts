@@ -1,5 +1,6 @@
 import type { INodeProperties } from 'n8n-workflow';
 import { DOMUS_CONTACTS_BASE_URL } from '../../constants';
+import { pathWithIds } from '../pathIds';
 import { contactCreateDescription, requireContactEmailOrPhone } from './create';
 import { contactGetDescription } from './get';
 import { contactSearchDescription } from './search';
@@ -57,6 +58,9 @@ export const contactDescription: INodeProperties[] = [
 						method: 'GET',
 						url: '=/contacts/{{$parameter.code}}',
 					},
+					send: {
+						preSend: [pathWithIds('/contacts', ['code'])],
+					},
 					output: {
 						postReceive: [
 							{
@@ -103,6 +107,9 @@ export const contactDescription: INodeProperties[] = [
 						headers: {
 							'Content-Type': 'application/x-www-form-urlencoded',
 						},
+					},
+					send: {
+						preSend: [pathWithIds('/contacts', ['code'])],
 					},
 				},
 			},

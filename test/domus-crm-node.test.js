@@ -985,7 +985,10 @@ describe('Domus CRM contact node', () => {
 		assert.equal(update.routing.request.url, '=/contacts/{{$parameter.code}}');
 		assert.equal(update.routing.request.headers['Content-Type'], 'application/x-www-form-urlencoded');
 		assert.equal(update.routing.output, undefined);
-		assert.equal(update.routing.send, undefined);
+		assert.equal(
+			update.routing.send.preSend.some((preSend) => preSend.name === 'requireContactEmailOrPhone'),
+			false,
+		);
 		assert.deepEqual(
 			updateFields.map((property) => property.name),
 			['code', 'name', 'email', 'description'],

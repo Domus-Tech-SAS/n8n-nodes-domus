@@ -1,4 +1,5 @@
 import type { INodeProperties } from 'n8n-workflow';
+import { pathWithIds } from '../pathIds';
 import { advisorCreateDescription } from './create';
 import { advisorSearchDescription } from './search';
 import { advisorUpdateDescription } from './update';
@@ -78,6 +79,9 @@ export const advisorDescription: INodeProperties[] = [
 						method: 'PUT',
 						url: '=/administrative/brokers/{{$parameter.advisorCode}}',
 						headers: formUrlEncoded,
+					},
+					send: {
+						preSend: [pathWithIds('/administrative/brokers', ['advisorCode'])],
 					},
 					output: brokerEnvelope,
 				},

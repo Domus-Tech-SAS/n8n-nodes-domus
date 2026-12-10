@@ -1,5 +1,6 @@
 import type { INodeProperties } from 'n8n-workflow';
 import { DOMUS_CRM_BASE_URL } from '../../constants';
+import { pathWithIds } from '../pathIds';
 import { opportunityCreateDescription } from './create';
 import { opportunityGetDescription } from './get';
 import { opportunitySearchDescription } from './search';
@@ -51,6 +52,9 @@ export const opportunityDescription: INodeProperties[] = [
 						baseURL: DOMUS_CRM_BASE_URL,
 						method: 'GET',
 						url: '=/opportunities/{{$parameter.opportunityId}}',
+					},
+					send: {
+						preSend: [pathWithIds('/opportunities', ['opportunityId'])],
 					},
 					output: {
 						postReceive: [

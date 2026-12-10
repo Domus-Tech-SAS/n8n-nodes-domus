@@ -1,4 +1,5 @@
 import type { INodeProperties } from 'n8n-workflow';
+import { pathWithIds } from '../pathIds';
 import { acquisitionGetDescription } from './get';
 import { acquisitionSearchDescription } from './search';
 
@@ -49,6 +50,9 @@ export const acquisitionDescription: INodeProperties[] = [
 					request: {
 						method: 'GET',
 						url: '=/captures-v2/{{$parameter.acquisitionCode}}',
+					},
+					send: {
+						preSend: [pathWithIds('/captures-v2', ['acquisitionCode'])],
 					},
 					output: {
 						postReceive: [

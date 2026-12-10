@@ -1,4 +1,5 @@
 import type { INodeProperties } from 'n8n-workflow';
+import { pathWithIds } from '../pathIds';
 import { projectGetDescription } from './get';
 import { projectSearchDescription } from './search';
 
@@ -47,6 +48,9 @@ export const projectDescription: INodeProperties[] = [
 					request: {
 						method: 'GET',
 						url: '=/projects-v2/{{$parameter.projectCode}}',
+					},
+					send: {
+						preSend: [pathWithIds('/projects-v2', ['projectCode'])],
 					},
 					output: {
 						postReceive: [
