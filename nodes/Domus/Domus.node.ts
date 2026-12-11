@@ -115,7 +115,7 @@ export class Domus implements INodeType {
 				displayOptions: {
 					show: {
 						resource: DOMUS_API_RESOURCES,
-						authentication: [DOMUS_CREDENTIAL_NAME],
+						authentication: ['domusApi'],
 					},
 				},
 			},
@@ -125,7 +125,7 @@ export class Domus implements INodeType {
 				displayOptions: {
 					show: {
 						resource: DOMUS_CRM_RESOURCES,
-						authentication: [DOMUS_CRM_CREDENTIAL_NAME],
+						authentication: ['domusCrmApi'],
 					},
 				},
 			},
