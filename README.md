@@ -15,7 +15,7 @@ Playwright · Docker.
 | ---------------------------------------------------------- | ------------------------------------------------------ |
 | [`docs/api-coverage.md`](docs/api-coverage.md)             | Every Domus API 3.0 endpoint and whether the node has it |
 | [`docs/testing-strategy.md`](docs/testing-strategy.md)     | Test layers and what each one checks                   |
-| [`examples/`](examples/)                                   | 35 importable workflows, one per operation             |
+| [`examples/`](examples/)                                   | 35 importable workflows, one per operation except Meeting → Get |
 | [`CHANGELOG.md`](CHANGELOG.md)                             | Changes by version                                     |
 | [Domus API 3.0](https://apiv3get.domus.la/docs/3.0/)       | Official API docs (inventory)                          |
 | [Domus CRM API](https://apind.domus.la/docs)               | Official API docs (meetings, opportunities, profiles)  |
@@ -48,7 +48,9 @@ goes in the `Authorization` header as is, without `Bearer`.
 2. Pick a resource and an operation. n8n asks for the credential that resource needs.
 3. Run the node. Each record comes out as one n8n item.
 
-Searches have **Return All** (follows `current_page` and `last_page`) or **Limit**. Selectors such as
+Inventory searches have **Return All** (follows `current_page` and `last_page`) or **Limit**. CRM
+searches (Meeting, Opportunity, Profile, Contact) have neither: they return what Domus sends in one
+response. Selectors such as
 city, property type, status, advisor, or branch load live options from Domus, and every one also takes
 codes by hand (**By Code**). The node can also be used as an AI agent tool.
 
@@ -109,7 +111,7 @@ credential. The examples have no token or credential ID.
 | ----------- | --------- | ------------------------------- | --------------------------------------- |
 | Meeting     | Search    | `GET /meetings`                 | Start date, end date                    |
 | Meeting     | Get       | `GET /meetings/{meeting_id}`    | Meeting ID                              |
-| Meeting     | Create    | `POST /meetings`                | Start date, finish date, notes, type    |
+| Meeting     | Create    | `POST /meetings`                | Start date, finish date, notes, type, and place or property code |
 | Meeting     | Update    | `PUT /meetings/{meeting_id}`    | Status, result                          |
 | Meeting     | Confirm   | `PUT /meetings/verify/{meeting_id}` | Confirm attendance                  |
 | Opportunity | Search    | `GET /opportunities`            | —                                       |
@@ -118,11 +120,14 @@ credential. The examples have no token or credential ID.
 | Profile     | Search    | `GET /profiles`                 | —                                       |
 | Contact     | Search    | `GET /contacts`                 | —                                       |
 | Contact     | Get       | `GET /contacts/{code}`          | Code                                    |
-| Contact     | Create    | `POST /contacts`                | Name, source                            |
+| Contact     | Create    | `POST /contacts`                | Name, source, and email or phone        |
 | Contact     | Update    | `PUT /contacts/{code}`          | Code (sends name, email, description)   |
 
 Contacts live on `https://api.domus.la`; the other CRM resources on `https://apind.domus.la`. None of
 these records can be deleted through the API. **Opportunity → Get** includes the follow-ups.
+
+CRM searches have no **Return All**, **Limit**, or page field: each one returns what Domus sends in a
+single response.
 
 ## Compatibility
 
