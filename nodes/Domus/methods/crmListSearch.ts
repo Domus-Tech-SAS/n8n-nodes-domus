@@ -1,4 +1,5 @@
 import type { ILoadOptionsFunctions, INodeListSearchResult } from 'n8n-workflow';
+import { NodeOperationError } from 'n8n-workflow';
 import { DOMUS_CRM_BASE_URL, DOMUS_CRM_CREDENTIAL_NAME } from '../constants';
 
 interface CrmOption {
@@ -9,7 +10,23 @@ interface CrmOption {
 
 interface CrmListResponse {
 	data?: unknown;
+	error?: unknown;
+	mensaje?: unknown;
 }
+
+/**
+ * Domus answers a rejected token with HTTP 200 and `{ error, mensaje }` instead of `data`.
+ * Returns that message, or undefined when the response is not an error envelope.
+ */
+export const crmErrorMessage = (response: CrmListResponse): string | undefined => {
+	if (Array.isArray(response.data)) return undefined;
+
+	const { error, mensaje } = response;
+	const failed = error !== undefined && error !== null && error !== 0 && error !== '0';
+	return failed && typeof mensaje === 'string' && mensaje.trim() !== ''
+		? mensaje.trim()
+		: undefined;
+};
 
 const isCrmOption = (value: unknown): value is CrmOption => {
 	if (!value || typeof value !== 'object') return false;
@@ -68,6 +85,9 @@ async function searchCrmOptions(
 			qs: status ? { status } : undefined,
 		},
 	)) as CrmListResponse;
+
+	const errorMessage = crmErrorMessage(response);
+	if (errorMessage) throw new NodeOperationError(this.getNode(), errorMessage);
 
 	const normalizedFilter = filter?.trim().toLocaleLowerCase();
 	const seenValues = new Set<string>();
@@ -162,6 +182,9 @@ export async function searchProfiles(
 			},
 		},
 	)) as CrmListResponse;
+
+	const errorMessage = crmErrorMessage(response);
+	if (errorMessage) throw new NodeOperationError(this.getNode(), errorMessage);
 
 	const normalizedFilter = filter?.trim().toLocaleLowerCase();
 	const seenValues = new Set<string>();
