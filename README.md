@@ -50,9 +50,8 @@ goes in the `Authorization` header as is, without `Bearer`.
 
 Inventory searches have **Return All** (follows `current_page` and `last_page`) or **Limit**. CRM
 searches (Meeting, Opportunity, Profile, Contact) have neither: they return what Domus sends in one
-response. Selectors such as
-city, property type, status, advisor, or branch load live options from Domus, and every one also takes
-codes by hand (**By Code**). The node can also be used as an AI agent tool.
+response. Selectors such as city, property type, status, advisor, or branch load live options from
+Domus, and every one also takes codes by hand (**By Code**). The node can also be used as an AI agent tool.
 
 To start from a working example, import a file from [`examples/`](examples/) and assign your own
 credential. The examples have no token or credential ID.
