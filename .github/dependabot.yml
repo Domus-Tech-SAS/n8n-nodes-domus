@@ -4,3 +4,7 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    groups:
+      # Todas las acciones en un solo PR por semana, en vez de uno por acción
+      acciones:
+        patterns: ['*']
