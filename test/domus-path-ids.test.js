@@ -53,7 +53,8 @@ describe('Domus ids in the request path', () => {
 
 	for (const operation of operations) {
 		const required = requiredIds(operation.url);
-		const base = Object.fromEntries(required.map((name) => [name, '5580']));
+		// A different value per id, so a swapped order changes the URL.
+		const base = Object.fromEntries(required.map((name, i) => [name, String(5580 + i)]));
 
 		describe(operation.label, () => {
 			for (const name of required) {
@@ -65,15 +66,31 @@ describe('Domus ids in the request path', () => {
 						);
 					});
 				}
+
+				// The URL parser resolves "." and "..", so they would change the route.
+				for (const dot of ['.', '..', ' . ', ' .. ']) {
+					it(`fails before the request when ${name} is ${JSON.stringify(dot)}`, async () => {
+						await assert.rejects(
+							runPreSend(operation, { ...base, [name]: dot }),
+							NodeOperationError,
+						);
+					});
+				}
 			}
 
+			it('keeps ids with dots that the URL parser leaves alone', async () => {
+				const values = Object.fromEntries(required.map((name, i) => [name, `...${i}`]));
+				const { url } = await runPreSend(operation, values);
+				assert.equal(url, expectedUrl(operation.url, values));
+			});
+
 			it('trims the ids and keeps 0 as a valid id', async () => {
-				const values = Object.fromEntries(required.map((name) => [name, ' 0 ']));
+				const values = Object.fromEntries(required.map((name, i) => [name, ` ${i} `]));
 				const { url } = await runPreSend(operation, values);
 				assert.equal(url, expectedUrl(operation.url, values));
 				assert.equal(url.includes(' '), false);
 
-				const numeric = Object.fromEntries(required.map((name) => [name, 0]));
+				const numeric = Object.fromEntries(required.map((name, i) => [name, i]));
 				assert.equal(
 					(await runPreSend(operation, numeric)).url,
 					expectedUrl(operation.url, numeric),
@@ -81,10 +98,10 @@ describe('Domus ids in the request path', () => {
 			});
 
 			it('encodes ids with reserved characters', async () => {
-				const values = Object.fromEntries(required.map((name) => [name, '12/3?x=1#f']));
+				const values = Object.fromEntries(required.map((name, i) => [name, `12/3?x=${i}#f`]));
 				const { url } = await runPreSend(operation, values);
 				assert.equal(url, expectedUrl(operation.url, values));
-				assert.equal(url.includes('12%2F3%3Fx%3D1%23f'), true);
+				assert.equal(url.includes('12%2F3%3Fx%3D0%23f'), true);
 			});
 
 			for (const name of optionalIds(operation.url)) {
@@ -98,7 +115,15 @@ describe('Domus ids in the request path', () => {
 					}
 					const values = { ...base, [name]: ' 37/57 ' };
 					const { url } = await runPreSend(operation, values);
-					assert.equal(url.endsWith('/5580/37%2F57'), true, url);
+					const last = base[required[required.length - 1]];
+					assert.equal(url.endsWith(`/${last}/37%2F57`), true, url);
+
+					for (const dot of ['.', '..', ' .. ']) {
+						await assert.rejects(
+							runPreSend(operation, { ...base, [name]: dot }),
+							NodeOperationError,
+						);
+					}
 				});
 			}
 		});
