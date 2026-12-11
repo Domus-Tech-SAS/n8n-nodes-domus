@@ -50,6 +50,16 @@ describe('Domus CRM rejected token', () => {
 		});
 	});
 
+	it('catches the rejection with either rule on its own', () => {
+		const { rules } = new DomusCrmApi().test;
+		// Another message with the numeric code, and the exact message with the code as a string
+		assert.equal(runSuccessBodyRules(rules, { error: 404, mensaje: 'otro' }).status, 'Error');
+		assert.equal(
+			runSuccessBodyRules(rules, { error: '404', mensaje: REJECTED.mensaje }).status,
+			'Error',
+		);
+	});
+
 	it('throws a NodeOperationError from the CRM list searches when the token is rejected', async () => {
 		for (const search of [searchMeetingTypes, searchProfiles]) {
 			await assert.rejects(search.call(createContext(REJECTED)), (error) => {
@@ -70,5 +80,11 @@ describe('Domus CRM rejected token', () => {
 			createContext({ data: [{ code: 7, first_name: 'Ana', last_name: 'Ruiz' }] }),
 		);
 		assert.deepEqual(profiles.results, [{ name: 'Ana Ruiz', value: '7' }]);
+
+		// An error code next to a data array is not a rejection
+		const withData = await searchMeetingTypes.call(
+			createContext({ error: 404, mensaje: 'x', data: [{ code: 3, name: 'Visita' }] }),
+		);
+		assert.deepEqual(withData.results, [{ name: 'Visita', value: '3' }]);
 	});
 });
