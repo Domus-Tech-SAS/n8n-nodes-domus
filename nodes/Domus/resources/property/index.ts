@@ -1,4 +1,5 @@
 import type { INodeProperties } from 'n8n-workflow';
+import { pathWithIds } from '../pathIds';
 import { propertyChangeStatusDescription } from './changeStatus';
 import { propertyCreateDescription } from './create';
 import { propertyGetDescription } from './get';
@@ -80,6 +81,9 @@ export const propertyDescription: INodeProperties[] = [
 						method: 'GET',
 						url: '=/properties/{{$parameter.propertyCode}}{{$parameter.propertyId ? "/" + $parameter.propertyId : ""}}',
 					},
+					send: {
+						preSend: [pathWithIds('/properties', ['propertyCode'], 'propertyId')],
+					},
 					output: {
 						postReceive: [
 							{
@@ -132,6 +136,9 @@ export const propertyDescription: INodeProperties[] = [
 							'Content-Type': 'application/x-www-form-urlencoded',
 						},
 					},
+					send: {
+						preSend: [pathWithIds('/properties', ['propertyCode'])],
+					},
 					output: {
 						postReceive: [
 							{
@@ -154,6 +161,9 @@ export const propertyDescription: INodeProperties[] = [
 						method: 'GET',
 						url: '=/properties/status/{{$parameter.propertyCode}}',
 					},
+					send: {
+						preSend: [pathWithIds('/properties/status', ['propertyCode'])],
+					},
 					output: {
 						postReceive: [splitNestedStatusHistory],
 					},
@@ -170,6 +180,11 @@ export const propertyDescription: INodeProperties[] = [
 						method: 'GET',
 						url: '=/properties/portals/{{$parameter.portalPropertyId}}{{$parameter.portalPropertyCode ? "/" + $parameter.portalPropertyCode : ""}}',
 					},
+					send: {
+						preSend: [
+							pathWithIds('/properties/portals', ['portalPropertyId'], 'portalPropertyCode'),
+						],
+					},
 				},
 			},
 			{
@@ -182,6 +197,11 @@ export const propertyDescription: INodeProperties[] = [
 					request: {
 						method: 'GET',
 						url: '=/properties/retry-portals/{{$parameter.propertyCode}}{{$parameter.retryPropertyId ? "/" + $parameter.retryPropertyId : ""}}',
+					},
+					send: {
+						preSend: [
+							pathWithIds('/properties/retry-portals', ['propertyCode'], 'retryPropertyId'),
+						],
 					},
 				},
 			},
@@ -198,6 +218,9 @@ export const propertyDescription: INodeProperties[] = [
 						headers: {
 							'Content-Type': 'application/x-www-form-urlencoded',
 						},
+					},
+					send: {
+						preSend: [pathWithIds('/properties/status', ['propertyCode'])],
 					},
 					output: {
 						postReceive: [
@@ -224,6 +247,9 @@ export const propertyDescription: INodeProperties[] = [
 						headers: {
 							'Content-Type': 'application/x-www-form-urlencoded',
 						},
+					},
+					send: {
+						preSend: [pathWithIds('/properties/detach', ['propertyCode'])],
 					},
 					output: {
 						postReceive: [
