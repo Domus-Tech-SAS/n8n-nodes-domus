@@ -126,6 +126,7 @@ export const meetingCreateDescription: INodeProperties[] = [
 			send: {
 				type: 'body',
 				property: 'place',
+				value: omitEmptyValue,
 			},
 		},
 	},
@@ -143,6 +144,7 @@ export const meetingCreateDescription: INodeProperties[] = [
 			send: {
 				type: 'body',
 				property: 'codpro',
+				value: omitEmptyValue,
 			},
 		},
 	},
